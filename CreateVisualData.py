@@ -50,9 +50,18 @@ def stats_per_gw(team_df, gw):
         ax[row, col].set_xlabel('Gameweek')
         ax[row, col].set_ylabel('Expected Goals')
         ax[row, col].legend()
-        
+
         ax[row, col].set_xlim(1, (gw + 1))
         ax[row, col].set_ylim(0, team_data['expected_goals'].max() + 1)
 
     plt.tight_layout()
     plt.show()
+
+def list_valuable_players(player_df, gw):
+    player_df = player_df[player_df['gw'] == gw]
+
+    player_df['value'] = player_df['form'] / player_df['now_cost']
+    top_players = player_df.nlargest(10, 'value')
+
+    for i, (_,player) in enumerate(top_players.iterrows(), start=1):
+        print(f"{i}. {player['web_name']}: {player['value']}, {player['form']}, {player['now_cost']} \n")

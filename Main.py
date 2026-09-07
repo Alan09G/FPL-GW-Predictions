@@ -20,9 +20,6 @@ player_df = player_df.merge(rolling_features, on=['id', 'gw'], how='left')
 # drop players with less than minutes played threshold 
 player_df = player_df[player_df['minutes'] >= (dh.current_gw- 1) * 45] # 45 minutes per gameweek
 
-# drop rows with missing target_next_points values
-player_df.dropna(subset=['target_next_points'], inplace=True)
-
 #fill na values for rolling features with 0
 null_columns = ['clean_sheets_per_90', 'goals_conceded_per_90', 'saves_per_90', 'defensive_contribution_per_90']
 player_df[null_columns] = player_df[null_columns].fillna(0)
@@ -36,9 +33,9 @@ defenders_df = player_df.loc[player_df['position'] == 'Defender', dh.attributes_
 midfield_df = player_df.loc[player_df['position'] == 'Midfielder', dh.attributes_def_mid]
 forward_df = player_df.loc[player_df['position'] == 'Forward', dh.attributes_outfield] 
 
-#create.expected_goals_assists_plot(forward_df)   
-#create.expected_goals_assists_plot(midfield_df)
-#create.expected_goals_assists_plot(defenders_df)
+create.xg_xa_player_plot(forward_df)   
+create.xg_xa_player_plot(midfield_df)
+create.xg_xa_player_plot(defenders_df)
 
 #GET MATCH DATASET
 
@@ -49,10 +46,24 @@ match_df = match_df[dh.attributes_teams]
 team_df = dh.get_team_dataset(match_df)
 
 #create.show_elo_rankings(team_df, dh.current_gw)
-create.stats_per_gw(team_df, dh.current_gw)
+#create.stats_per_gw(team_df, dh.current_gw)
+
+"""
+print("Forwards")
+create.list_valuable_players(forward_df, dh.current_gw)
+print("Midfielders")
+create.list_valuable_players(midfield_df, dh.current_gw)
+print("Defenders")
+create.list_valuable_players(defenders_df, dh.current_gw)
+print("Keeprs")
+create.list_valuable_players(keepers_df, dh.current_gw)"""
 
 # TESTING PREDICTION MODELS
-"""print('Keeper Predictions changing: \n')
+"""
+# drop rows with missing target_next_points values
+player_df.dropna(subset=['target_next_points'], inplace=True)
+
+print('Keeper Predictions changing: \n')
 print('Random Forest: \n', model.random_forest(keepers_df))
 print('XGBoost: \n', model.xgboost(keepers_df))
 

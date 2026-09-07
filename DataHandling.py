@@ -39,8 +39,6 @@ attributes = [
     'minutes', 
     'rolling_minutes', 
     'rolling_total_points',
-    'team_elo', 
-    'opponent_elo', 
     'selected_by_percent'
 ]
 
@@ -87,10 +85,8 @@ attributes_teams = [
 # PLAYER DATA  
 
 def get_player_dataset():
-    gw_df = pd.read_csv(gw_url)
     players_df = pd.read_csv(players_url)
     player_stats_df = pd.read_csv(player_stats_url)
-    team_df = pd.read_csv(team_url)
 
     #print(player_stats_df.info())
     #print(players_df.info())
@@ -104,67 +100,11 @@ def get_player_dataset():
         how='left'
     )
 
-    #Get team and opponent ELOs
-    elo_dfs = []
-
-    for gw in merged_df['gw'].unique():
-        gw_fixtures = f"https://raw.githubusercontent.com/olbauday/FPL-Core-Insights/refs/heads/main/data/2026-2027/By%20Tournament/Premier%20League/GW{gw}/fixtures.csv"
-        fixtures_df = pd.read_csv(gw_fixtures)
-        fixtures_df['gw'] = gw
-
-        # Home team perspective
-        home_df = fixtures_df[[
-            'gw',
-            'home_team',
-            'home_team_elo',
-            'away_team_elo'
-        ]].copy()
-
-        home_df.rename(columns={
-            'home_team': 'team_code',
-            'home_team_elo': 'team_elo',
-            'away_team_elo': 'opponent_elo'
-        }, inplace=True)
-
-        # Away team perspective
-        away_df = fixtures_df[[
-            'gw',
-            'away_team',
-            'away_team_elo',
-            'home_team_elo'
-        ]].copy()
-
-        away_df.rename(columns={
-            'away_team': 'team_code',
-            'away_team_elo': 'team_elo',
-            'home_team_elo': 'opponent_elo'
-        }, inplace=True)
-
-        fixture_elo_df = pd.concat([home_df, away_df], ignore_index=True)
-
-        elo_dfs.append(fixture_elo_df)
-
-    elo_df = pd.concat(elo_dfs, ignore_index=True)
-
-    # Aggregate double gameweeks
-    elo_df = elo_df.groupby(
-        ['gw', 'team_code'],
-        as_index=False
-    ).agg(
-        team_elo=('team_elo', 'mean'),
-        opponent_elo=('opponent_elo', 'mean'),
-        fixture_count=('opponent_elo', 'size')
-    )
-
-    merged_df = merged_df.merge(elo_df, on=['gw','team_code'], how='left')
-
     merged_df['bps_per_90'] = np.where(
         merged_df['minutes'] > 0,
         round(merged_df['bps'] / (merged_df['minutes']/90), 2),
         0
     )
-
-    merged_df.dropna(subset=['team_elo'], inplace=True)
 
     return merged_df
 
