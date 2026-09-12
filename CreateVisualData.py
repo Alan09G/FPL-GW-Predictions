@@ -3,7 +3,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-
+# PLAYER DATA
 def xg_xa_player_plot(df):
     print(df.info())
     df = df[['web_name', 'expected_goals', 'expected_assists']].copy()
@@ -28,6 +28,17 @@ def xg_xa_player_plot(df):
     
     plt.show()
 
+def list_valuable_players(player_df, gw):
+    player_df = player_df[player_df['gw'] == gw]
+
+    player_df['value'] = player_df['form'] / player_df['now_cost']
+    top_players = player_df.nlargest(10, 'value')
+
+    for i, (_,player) in enumerate(top_players.iterrows(), start=1):
+        print(f"{i}. {player['web_name']}: {player['value']}, {player['form']}, {player['now_cost']} \n")
+
+
+# TEAM DATA 
 def show_elo_rankings(team_df, gw):
     # Sort by elo   
     team_df = team_df[team_df['gameweek'] == gw].sort_values(by='team_elo', ascending=False)
@@ -57,11 +68,5 @@ def stats_per_gw(team_df, gw):
     plt.tight_layout()
     plt.show()
 
-def list_valuable_players(player_df, gw):
-    player_df = player_df[player_df['gw'] == gw]
 
-    player_df['value'] = player_df['form'] / player_df['now_cost']
-    top_players = player_df.nlargest(10, 'value')
-
-    for i, (_,player) in enumerate(top_players.iterrows(), start=1):
-        print(f"{i}. {player['web_name']}: {player['value']}, {player['form']}, {player['now_cost']} \n")
+# MATCH DATA

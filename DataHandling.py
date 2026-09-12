@@ -2,13 +2,6 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
-import xgboost as xgb
-from sklearn.linear_model import LinearRegression
-from sklearn import metrics
-from sklearn.metrics import r2_score, accuracy_score
-from sklearn.preprocessing import StandardScaler
-from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
-from sklearn.ensemble import RandomForestRegressor
 
 pd.set_option('display.max_columns', None)
 

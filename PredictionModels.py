@@ -1,5 +1,12 @@
-# PREDICTION MODELS
+import xgboost as xgb
+from sklearn.linear_model import LinearRegression
+from sklearn import metrics
+from sklearn.metrics import r2_score, accuracy_score
+from sklearn.preprocessing import StandardScaler
+from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
+from sklearn.ensemble import RandomForestRegressor
 
+# PREDICTION MODELS
 def linear_regression(data):
     data = data[data['gw'] > 1]
     train_df = data[data['gw'] <= 30]
