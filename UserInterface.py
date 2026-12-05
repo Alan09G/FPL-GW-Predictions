@@ -1,49 +1,53 @@
 import sys
 import DataHandling as dh
 import CreateVisualData as create
+import PredictionModels as model
 
 def interface(team_df, player_df, match_df):
-    # seperate the player dataset by position
-    keepers_df = player_df.loc[player_df['position'] == 'Goalkeeper', dh.attributes_keepers]
-    defenders_df = player_df.loc[player_df['position'] == 'Defender', dh.attributes_def_mid]
-    midfield_df = player_df.loc[player_df['position'] == 'Midfielder', dh.attributes_def_mid]
-    forward_df = player_df.loc[player_df['position'] == 'Forward', dh.attributes_outfield] 
 
     print("'q' = QUIT")
-    print("'1-9' = SELECT")
+    print("'1-9' = SELECT\n")
 
     while(True):
         print(
-            "1.TEAM",
-            "2.PLAYER",
-            "3.MATCH",
-            "4.MODELS"
+            "CHOOSE AN OPTION:\n",
+            "1.TEAM\n",
+            "2.PLAYER\n",
+            "3.MATCH\n",
+            "4.MODELS\n"
         )
 
-        selection = input("Select option")
+        selection = input("Select option: ")
 
         match selection: 
             case "1": 
                 print("TEAM CHOSEN")
+                team_interface(team_df)
             case "2":
                 print("PLAYER CHOSEN")
+                player_interface(player_df)
             case "3":
                 print("MATCH CHOSEN")
+                match_interface(match_df)
             case "4":
-                print("MODELS CHOSEN")    
+                print("MODELS CHOSEN")
+                model_interface(player_df)
             case "q":
                   sys.exit()
             case _:
                 print("Invalid Input")
 
-def team_interface():
+def team_interface(team_df):
     while(True):
         print(
-            "1. SHOW ELO RANKINGS",
-            "2. Xg per GW"
+            "CHOOSE AN OPTION:\n",
+            "1. SHOW ELO RANKINGS\n",
+            "2. Xg per GW\n",
+            "9. BACK TO MAIN MENU\n",
+            "q. QUIT\n"
         )  
 
-        selection = input("Select Option")
+        selection = input("Select Option: ")
 
         match selection:
             case "1":
@@ -51,19 +55,29 @@ def team_interface():
                 create.show_elo_rankings(team_df, dh.current_gw)
             case "2":  
                 create.stats_per_gw(team_df, dh.current_gw)
+            case "9":
+                break
             case "q":
                 sys.exit()
             case _:
                 print("Invalid Input")
 
-def player_interface():
+def player_interface(player_df):
+    # seperate the player dataset by position
+    keepers_df = player_df.loc[player_df['position'] == 'Goalkeeper', dh.attributes_keepers]
+    defenders_df = player_df.loc[player_df['position'] == 'Defender', dh.attributes_def_mid]
+    midfield_df = player_df.loc[player_df['position'] == 'Midfielder', dh.attributes_def_mid]
+    forward_df = player_df.loc[player_df['position'] == 'Forward', dh.attributes_outfield] 
+
     while(True):
         print(
-            "1. Xg vs Xa SCATTERPLOT",
-            "2. SHOW VALUABLE PLAYERS"
+            "CHOOSE AN OPTION:\n",
+            "1. Xg vs Xa SCATTERPLOT\n",
+            "2. SHOW VALUABLE PLAYERS\n",
+            "9. BACK TO MAIN MENU\n"
         )  
 
-        selection = input("Select Option")
+        selection = input("Select Option: ")
 
         match selection:
             case "1":
@@ -79,63 +93,71 @@ def player_interface():
                 create.list_valuable_players(defenders_df, dh.current_gw)
                 print("Keeprs")
                 create.list_valuable_players(keepers_df, dh.current_gw)
+            case "9":
+                break
             case "q":
                 sys.exit()
             case _:
                 print("Invalid Input")
 
-def match_interface():
+def match_interface(match_df):
     while(True):
         print(
-            "1. OPTION 1"
+            "CHOOSE AN OPTION:\n",
+            "1. OPTION 1\n",
+            "9. BACK TO MAIN MENU\n"
         )  
 
-        selection = input("Select Option")
+        selection = input("Select Option: ")
 
         match selection:
             case "1":
                 print("Option 1")
+            case "9":
+                break
             case "q":
                 sys.exit()
             case _:
                 print("Invalid Input")
 
-def model_interface():
+def model_interface(player_df):
+    # drop rows with missing target_next_points values
+    player_df.dropna(subset=['target_next_points'], inplace=True)
+
+    # seperate the player dataset by position
+    keepers_df = player_df.loc[player_df['position'] == 'Goalkeeper', dh.attributes_keepers]
+    defenders_df = player_df.loc[player_df['position'] == 'Defender', dh.attributes_def_mid]
+    midfield_df = player_df.loc[player_df['position'] == 'Midfielder', dh.attributes_def_mid]
+    forward_df = player_df.loc[player_df['position'] == 'Forward', dh.attributes_outfield]
+
     while(True):
         print(
-            "1. OPTION 1"
+            "CHOOSE AN OPTION:\n",
+            "1. RUN MODELS: RANDOM FOREST AND XGBOOST\n",
+            "9. BACK TO MAIN MENU\n"
         )  
 
-        selection = input("Select Option")
+        selection = input("Select Option: ")
 
         match selection:
             case "1":
-                print("Working on it")
                 # TESTING PREDICTION MODELS
-                """
-                # drop rows with missing target_next_points values
-                player_df.dropna(subset=['target_next_points'], inplace=True)
+                positions = [
+                    ('Keeper', keepers_df),
+                    ('Defender', defenders_df),
+                    ('Midfield', midfield_df),
+                    ('Attacker', forward_df),
+                ]
 
-                print('Keeper Predictions changing: \n')
-                print('Random Forest: \n', model.random_forest(keepers_df))
-                print('XGBoost: \n', model.xgboost(keepers_df))
-
-                print('============================================')
-
-                print('Defender Predictions: \n')
-                print("Random Forest: \n", model.random_forest(defenders_df))
-                print('XGBoost: \n', model.xgboost(defenders_df))
-
-                print('=============================================')
-                print('Mid Field Predictions: \n')
-                print('Random Forest: \n', model.random_forest(midfield_df))
-                print('XGBoost: \n', model.xgboost(midfield_df))
-
-                print('=============================================')
-                print('Attacker Predictions: \n')
-                print('Random Forest: \n', model.random_forest(forward_df))
-                print('XGBoost: \n', model.xgboost(forward_df))
-                """
+                for name, df in positions:
+                    print('=============================================')
+                    print(f'{name} Predictions:\n')
+                    print('Random Forest:')
+                    model.random_forest(df)
+                    print('\nXGBoost:')
+                    model.xgboost(df)
+            case "9":
+                break
             case "q":
                 sys.exit()
             case _:

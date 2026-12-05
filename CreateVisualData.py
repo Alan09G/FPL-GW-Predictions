@@ -31,7 +31,7 @@ def xg_xa_player_plot(df):
 def list_valuable_players(player_df, gw):
     player_df = player_df[player_df['gw'] == gw]
 
-    player_df['value'] = player_df['form'] / player_df['now_cost']
+    player_df['value'] = player_df['form'].copy() / player_df['now_cost'].copy()
     top_players = player_df.nlargest(10, 'value')
 
     for i, (_,player) in enumerate(top_players.iterrows(), start=1):

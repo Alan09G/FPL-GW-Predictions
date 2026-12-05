@@ -1,3 +1,4 @@
+import numpy as np
 import xgboost as xgb
 from sklearn.linear_model import LinearRegression
 from sklearn import metrics
@@ -6,22 +7,30 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 from sklearn.ensemble import RandomForestRegressor
 
+drop_cols = ['id', 'web_name', 'gw', 'event_points', 'target_next_points']
+
+def split_by_gw(data, test_gws=4):
+    # hold out the most recent gameweeks for testing, so the split works at any point in the season
+    data = data[data['gw'] > 1]
+    cutoff = data['gw'].max() - test_gws
+    train_df = data[data['gw'] <= cutoff]
+    test_df = data[data['gw'] > cutoff]
+    return train_df, test_df
+
 # PREDICTION MODELS
 def linear_regression(data):
-    data = data[data['gw'] > 1]
-    train_df = data[data['gw'] <= 30]
-    test_df = data[data['gw'] > 30]
+    train_df, test_df = split_by_gw(data)
 
     scaler = StandardScaler()
 
-    X_train = train_df.drop(columns=['gw', 'event_points', 'target_next_points'])
+    X_train = train_df.drop(columns=drop_cols)
     y_train = train_df['target_next_points']
 
-    X_test = test_df.drop(columns=['gw', 'event_points', 'target_next_points'])
+    X_test = test_df.drop(columns=drop_cols)
     y_test = test_df['target_next_points']
 
     X_train_scaled = scaler.fit_transform(X_train)
-    X_test_scaled = scaler.fit_transform(X_test)
+    X_test_scaled = scaler.transform(X_test)
 
     lm = LinearRegression()
     lm.fit(X_train_scaled, y_train)
@@ -34,14 +43,12 @@ def linear_regression(data):
     print('R2 Score: ', r2_score(y_test, predictions))
 
 def decision_tree(data):
-    data = data[data['gw'] > 1]
-    train_df = data[data['gw'] <= 30]
-    test_df = data[data['gw'] > 30]
+    train_df, test_df = split_by_gw(data)
 
-    X_train = train_df.drop(columns=['gw', 'event_points', 'target_next_points'])
+    X_train = train_df.drop(columns=drop_cols)
     y_train = train_df['target_next_points']
 
-    X_test = test_df.drop(columns=['gw', 'event_points', 'target_next_points'])
+    X_test = test_df.drop(columns=drop_cols)
     y_test = test_df['target_next_points']
 
     clf_gini = DecisionTreeRegressor(criterion='squared_error', max_depth=5, random_state=0)
@@ -53,14 +60,12 @@ def decision_tree(data):
     print('R2 Score: ', r2_score(y_test, y_pred))
 
 def random_forest(data):
-    data = data[data['gw'] > 1]
-    train_df = data[data['gw'] <= 30]
-    test_df = data[data['gw'] > 30]
+    train_df, test_df = split_by_gw(data)
 
-    X_train = train_df.drop(columns=['gw', 'event_points', 'target_next_points'])
+    X_train = train_df.drop(columns=drop_cols)
     y_train = train_df['target_next_points']
 
-    X_test = test_df.drop(columns=['gw', 'event_points', 'target_next_points'])
+    X_test = test_df.drop(columns=drop_cols)
     y_test = test_df['target_next_points']
 
     rfc = RandomForestRegressor(n_estimators=500, max_depth=4, random_state=0, n_jobs=-1)
@@ -73,14 +78,12 @@ def random_forest(data):
     print('R2 Score: ', r2_score(y_test, rfc_pred))
 
 def xgboost(data):
-    data = data[data['gw'] > 1]
-    train_df = data[data['gw'] <= 30]
-    test_df = data[data['gw'] > 30]
+    train_df, test_df = split_by_gw(data)
 
-    X_train = train_df.drop(columns=['gw', 'event_points', 'target_next_points'])
+    X_train = train_df.drop(columns=drop_cols)
     y_train = train_df['target_next_points']
 
-    X_test = test_df.drop(columns=['gw', 'event_points', 'target_next_points'])
+    X_test = test_df.drop(columns=drop_cols)
     y_test = test_df['target_next_points']
 
     model = xgb.XGBRegressor(n_estimators=1000, max_depth=6, learning_rate=0.01, random_state=0)

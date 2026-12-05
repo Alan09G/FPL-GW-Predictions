@@ -146,8 +146,8 @@ def get_match_dataset():
         gw_team_df = pd.read_csv(team_info)[['code', 'name']]
 
         # add team names   
-        gw_match_df['home_team_name'] = gw_match_df['home_team'].map(gw_team_df.set_index('code')['name'])
-        gw_match_df['away_team_name'] = gw_match_df['away_team'].map(gw_team_df.set_index('code')['name'])
+        gw_match_df['home_team_name'] = gw_match_df['home_team'].map(gw_team_df.set_index('code')['name'].copy())
+        gw_match_df['away_team_name'] = gw_match_df['away_team'].map(gw_team_df.set_index('code')['name'].copy())
         match_df.append(gw_match_df)
 
     return pd.concat(match_df, ignore_index=True)
