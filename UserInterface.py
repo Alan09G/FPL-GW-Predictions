@@ -25,7 +25,8 @@ def interface(team_df, player_df, match_df):
                 team_interface(team_df)
             case "2":
                 print("PLAYER CHOSEN")
-                player_interface(player_df)
+                # the player views only show the current season
+                player_interface(player_df[player_df['season'] == dh.CURRENT_SEASON])
             case "3":
                 print("MATCH CHOSEN")
                 match_interface(match_df)
@@ -122,7 +123,7 @@ def match_interface(match_df):
 
 def model_interface(player_df):
     # drop rows with missing target_next_points values
-    player_df.dropna(subset=['target_next_points'], inplace=True)
+    player_df = player_df.dropna(subset=['target_next_points'])
 
     # seperate the player dataset by position
     keepers_df = player_df.loc[player_df['position'] == 'Goalkeeper', dh.attributes_keepers]

@@ -1,0 +1,4 @@
+# cached season data (re-downloaded automatically if missing)
+data/
+
+__pycache__/

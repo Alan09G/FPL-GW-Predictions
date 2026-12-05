@@ -7,14 +7,16 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 from sklearn.ensemble import RandomForestRegressor
 
-drop_cols = ['id', 'web_name', 'gw', 'event_points', 'target_next_points']
+drop_cols = ['id', 'season', 'web_name', 'gw', 'event_points', 'target_next_points']
 
 def split_by_gw(data, test_gws=4):
-    # hold out the most recent gameweeks for testing, so the split works at any point in the season
+    # Test on the most recent gameweeks of the latest season.
+    # Train on everything before that, including all previous seasons.
     data = data[data['gw'] > 1]
-    cutoff = data['gw'].max() - test_gws
-    train_df = data[data['gw'] <= cutoff]
-    test_df = data[data['gw'] > cutoff]
+    latest = data['season'] == data['season'].max()
+    cutoff = data.loc[latest, 'gw'].max() - test_gws
+    test_df = data[latest & (data['gw'] > cutoff)]
+    train_df = data[~latest | (data['gw'] <= cutoff)]
     return train_df, test_df
 
 # PREDICTION MODELS
